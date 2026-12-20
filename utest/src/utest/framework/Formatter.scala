@@ -181,7 +181,7 @@ trait Formatter {
     val leftIndent = "  " * leftIndentCount
     val lhs = fansi.Str.join(Seq(
       leftIndent,
-      formatIcon(r.value.isInstanceOf[Success[_]]), " ",
+      formatIcon(r.value.isInstanceOf[Success[?]]), " ",
       label, " ",
       formatMillisColor(r.milliDuration + "ms"), " "
     ))
