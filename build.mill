@@ -41,8 +41,10 @@ trait UtestMainModule extends CrossScalaModule with UtestModule with PlatformSca
     for(jar <- filtered) os.unzip(jar.path, Task.dest)
 
     for(file <- os.walk(Task.dest) if file.ext == "scala"){
-      val text = os.read(file)
-      if (!text.contains("package scala")){
+      // `_` as a wildcard type is an error from Scala 3.11 on
+      val text = os.read(file).replace("Iterable[_]", "Iterable[?]")
+      if (text.contains("package scala")) os.write.over(file, text)
+      else {
         os.write.over(
           file,
           "package utest.shaded\n" +

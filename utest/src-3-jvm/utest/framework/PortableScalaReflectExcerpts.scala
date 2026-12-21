@@ -14,7 +14,7 @@ object PortableScalaReflectExcerpts {
       loader: ClassLoader): Option[LoadableModuleClass] = {
     load(fqcn, loader).filter(isModuleClass).map(new LoadableModuleClass(_))
   }
-  private def load(fqcn: String, loader: ClassLoader): Option[Class[_]] = {
+  private def load(fqcn: String, loader: ClassLoader): Option[Class[?]] = {
     try {
       /* initialize = false, so that the constructor of a module class is not
        * executed right away. It will only be executed when we call
@@ -28,7 +28,7 @@ object PortableScalaReflectExcerpts {
     }
   }
 
-  private def isModuleClass(clazz: Class[_]): Boolean = {
+  private def isModuleClass(clazz: Class[?]): Boolean = {
     try {
       val fld = clazz.getField("MODULE$")
       clazz.getName.endsWith("$") && (fld.getModifiers & Modifier.STATIC) != 0
@@ -37,13 +37,13 @@ object PortableScalaReflectExcerpts {
     }
   }
 
-  private def inheritsAnnotation(clazz: Class[_]): Boolean = {
-    val cache = mutable.Map.empty[Class[_], Boolean]
+  private def inheritsAnnotation(clazz: Class[?]): Boolean = {
+    val cache = mutable.Map.empty[Class[?], Boolean]
 
-    def c(clazz: Class[_]): Boolean =
+    def c(clazz: Class[?]): Boolean =
       cache.getOrElseUpdate(clazz, l(clazz))
 
-    def l(clazz: Class[_]): Boolean = {
+    def l(clazz: Class[?]): Boolean = {
       if (clazz.getAnnotation(classOf[EnableReflectiveInstantiation]) != null) {
         true
       } else {
@@ -56,7 +56,7 @@ object PortableScalaReflectExcerpts {
     c(clazz)
   }
 
-  private def isInstantiatableClass(clazz: Class[_]): Boolean = {
+  private def isInstantiatableClass(clazz: Class[?]): Boolean = {
     /* A local class will have a non-null *enclosing* class, but a null
      * *declaring* class. For a top-level class, both are null, and for an
      * inner class (non-local), both are the same non-null class.
@@ -75,7 +75,7 @@ object PortableScalaReflectExcerpts {
     load(fqcn, loader).filter(isInstantiatableClass).map(new InstantiatableClass(_))
   }
 
-  final class LoadableModuleClass private[PortableScalaReflectExcerpts] (val runtimeClass: Class[_]) {
+  final class LoadableModuleClass private[PortableScalaReflectExcerpts] (val runtimeClass: Class[?]) {
     /** Loads the module instance and returns it.
      *
      *  If the underlying constructor throws an exception `e`, then `loadModule`
@@ -101,7 +101,7 @@ object PortableScalaReflectExcerpts {
    * @param runtimeClass
    * The `java.lang.Class[_]` representing the class.
    */
-  final class InstantiatableClass (val runtimeClass: Class[_]) {
+  final class InstantiatableClass (val runtimeClass: Class[?]) {
 
     /** Instantiates this class using its zero-argument constructor.
      *
